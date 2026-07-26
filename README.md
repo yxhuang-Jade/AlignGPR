@@ -18,27 +18,27 @@ All released paths use `/path/to/your/...` placeholders. Replace them before run
 ## Overview
 
 ```text
-POI category text ---------------- Qwen3-Embedding-0.6B ----- 1024-d
-                                                             |
-STHGCN POI representation ---------------------------------- 128-d
-                                                             |
-                                                             v
-                                                  1152-d POI embedding
-                                                             |
-                                                          RQ-VAE
-                                                             |
-                                              lowercase POI SID tokens
+POI category text ---------------- Qwen3-Embedding
+                                          |
+STHGCN POI representation ----------------|
+                                          |
+                                          v
+                                  POI embedding
+                                          |
+                                       RQ-VAE
+                                          |
+                                     POI SID tokens
 
-User time-category profile -------- Qwen3-Embedding-4B ------- 2560-d
-                                                             |
-STHGCN user representation --------------------------------- 128-d
-                                                             |
-                                                             v
-                                                  2688-d user embedding
-                                                             |
-                                                          RQ-VAE
-                                                             |
-                                              uppercase user SID tokens
+User time-category profile ------- Qwen3-Embedding
+                                          |
+STHGCN user representation ---------------|
+                                          |
+                                          v
+                                  User embedding
+                                          |
+                                       RQ-VAE
+                                          |
+                                    User SID tokens
 
 POI/User SIDs -> collision resolution -> Stage 1 -> Stage 2 -> Stage 3
                                                    |
@@ -48,13 +48,15 @@ POI/User SIDs -> collision resolution -> Stage 1 -> Stage 2 -> Stage 3
 
 ### POI representation
 
+We use `Qwen3-Embedding-0.6B` to encode POI category semantics.
+
 ```text
 POI embedding = category semantic embedding || collaborative embedding
               = 1024 + 128
               = 1152 dimensions
 ```
 
-A POI SID uses lowercase level prefixes:
+A POI SID is represented as:
 
 ```text
 <a_12><b_37><c_5>
@@ -62,13 +64,15 @@ A POI SID uses lowercase level prefixes:
 
 ### User representation
 
+We use `Qwen3-Embedding-4B` to encode user time-category preference profiles.
+
 ```text
 User embedding = time-category preference embedding || collaborative embedding
                = 2560 + 128
                = 2688 dimensions
 ```
 
-A user SID uses uppercase level prefixes:
+A user SID is represented as:
 
 ```text
 <A_21><B_6><C_104>
@@ -81,6 +85,8 @@ A user SID uses uppercase level prefixes:
 | Stage 1 | Establish category, preference, POI-SID, and user-SID alignment while training newly added SID-token embeddings. | 4, 5, 6, 7 |
 | Stage 2 | Jointly optimize language-level knowledge alignment and trajectory-level preference alignment. | 4, 5, 6, 7, 8, 9 |
 | Stage 3 | Fine-tune the aligned model for next-POI SID generation. | 1 |
+
+Tasks 2 and 3 are not used and are outside the scope of this paper and the released implementation.
 
 ---
 
@@ -103,8 +109,8 @@ A user SID uses uppercase level prefixes:
 | `RQVAE/run_user.sh` | Trains the user RQ-VAE. |
 | `RQVAE/run_poi_cf.sh` | Quantizes POI embeddings with the trained POI RQ-VAE. |
 | `RQVAE/run_poi_cf_user.sh` | Quantizes user embeddings with the trained user RQ-VAE. |
-| `RQVAE/generate_poi_cf.py` | Generates lowercase POI SID strings. |
-| `RQVAE/generate_poi_cf_user.py` | Generates uppercase user SID strings. |
+| `RQVAE/generate_poi_cf.py` | Generates POI SID strings. |
+| `RQVAE/generate_poi_cf_user.py` | Generates user SID strings. |
 | `RQVAE/convert_csv_poi.py` | Converts `item2tokens` in `tokens.json` to `poi_id,sid` CSV format. |
 | `RQVAE/convert_csv_user.py` | Converts `user2tokens` in `tokens.json` to `user_id,sid` CSV format. |
 | `RQVAE/conver_csv_poi.py` | Backward-compatible alias for the earlier misspelled POI converter filename. |
@@ -147,10 +153,10 @@ The SFT launchers use distributed `torchrun`. Update `CUDA_VISIBLE_DEVICES`, `--
 `Category Embedding/category_text2emb.py` reads `POI_category.csv` from the directory passed to `--root`.
 
 ```csv
-poi_id,category
-0,Restaurant
-1,Coffee Shop
-2,Art Museum
+poi_id,category,sid
+1,Dining and Drinking > Bar > Sports Bar,<a_3><b_63><c_57>
+2,Dining and Drinking > Restaurant > French Restaurant,<a_41><b_22><c_16>
+3,Dining and Drinking > Bar,<a_1><b_47><c_10>
 ```
 
 The same encoder is used for user time-category preference profiles after each profile is serialized into the expected identifier-text schema.
@@ -331,18 +337,6 @@ python resolve_sid_collisions.py \
     --codebook_size 64
 ```
 
-For datasets such as TKY where entity ID `0` is a reserved invalid vector:
-
-```bash
-python resolve_sid_collisions.py \
-    --entity_type poi \
-    --input_csv /path/to/your/poi_sid_raw.csv \
-    --output_csv /path/to/your/poi_sid.csv \
-    --embedding_path /path/to/your/poi_emb.npy \
-    --codebook_size 64 \
-    --drop_id_zero
-```
-
 #### User example
 
 ```bash
@@ -351,36 +345,8 @@ python resolve_sid_collisions.py \
     --input_csv /path/to/your/user_sid_raw.csv \
     --output_csv /path/to/your/user_sid.csv \
     --embedding_path /path/to/your/user_emb.npy \
-    --codebook_size 128
+    --codebook_size 64
 ```
-
-Embedding-row alignment is controlled by:
-
-```text
-embedding row = entity ID + embedding_index_offset
-```
-
-Examples:
-
-```text
---embedding_index_offset 0
-```
-
-Use this when entity IDs directly index the embedding matrix.
-
-```text
---embedding_index_offset 1
-```
-
-Use this when CSV ID `0` corresponds to embedding row `1` because row `0` is a reserved padding vector.
-
-```text
---embedding_index_offset -1
-```
-
-Use this when one-based entity IDs map to a zero-based embedding matrix without a padding row.
-
-Always use an embedding matrix whose entity order matches the SID CSV.
 
 ### Step 7: Progressive three-stage SFT
 
@@ -454,8 +420,6 @@ Stage 1 checkpoint -> Stage 2 checkpoint -> Stage 3 checkpoint
 | Task ID | Dataset class | Objective |
 |---:|---|---|
 | 1 | `POISeqSFTDataset` | Predict the next POI SID from the chronological POI history. |
-| 2 | `POICategoryPredSFTDataset` | Predict category information from trajectory context. |
-| 3 | `POICategoryHistorySFTDataset` | Model category-aware POI histories. |
 | 4 | `POISid2CategorySFTDataset` | Map a POI SID to its category text. |
 | 5 | `UserPreferenceSFTDataset` | Map a user SID to the user's time-category preference profile. |
 | 6 | `Preference2UserSFTDataset` | Map a preference profile back to its user SID. |
@@ -499,8 +463,6 @@ MRR
 - Use `1152` as the POI RQ-VAE input dimension.
 - Use `2688` as the user RQ-VAE input dimension.
 - Apply SID collision resolution to both POIs and users.
-- Use `--drop_id_zero` only when entity ID `0` is a reserved invalid entity.
-- Set `--embedding_index_offset` according to the exact embedding-ID alignment.
 - Verify that `poi_sid.csv` and `user_sid.csv` contain globally unique SIDs.
 - Load the Stage 1 checkpoint in Stage 2 and the Stage 2 checkpoint in Stage 3.
 - Adjust `torchrun` GPU counts, ports, and batch sizes for the local machine.
