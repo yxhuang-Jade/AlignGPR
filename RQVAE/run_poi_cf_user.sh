@@ -1,7 +1,7 @@
 #!/bin/bash
 
 DATASET="TKY"
-DATA_PATH="/path/to/your/data_embedding/TKY/TKY_user_emb.npy"
+DATA_PATH="/path/to/your/data_embedding/TKY/TKY_user.npy"
 MODEL_PATH="/path/to/your/checkpoints/.../TKY_....pth"
 OUTPUT_DIR="/path/to/your/generated_tokens/TKY/..."
 OUTPUT_FILE="tokens.json"
