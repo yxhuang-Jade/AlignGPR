@@ -1,7 +1,7 @@
 #!/bin/bash
 
 DATASET="TKY"
-DATA_PATH="/path/to/your/data_embedding/TKY/TKY_POI.emb.npy"
+DATA_PATH="/path/to/your/data_embedding/TKY/TKY_POI.npy"
 CKPT_DIR="/path/to/your/checkpoints/TKY"
 CKPT_NAME="TKY_POI"
 
