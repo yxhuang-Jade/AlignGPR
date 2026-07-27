@@ -1,9 +1,9 @@
 #!/bin/bash
 
 DATASET="TKY"
-DATA_PATH="/path/to/your/data_embedding/TKY/TKY_user_NewFinal.emb.npy"
-CKPT_DIR="/path/to/your/checkpoints/TKY_NewFinal_128user"
-CKPT_NAME="TKY_NewFinal_128user"
+DATA_PATH="/path/to/your/data_embedding/TKY/TKY_user.npy"
+CKPT_DIR="/path/to/your/checkpoints/TKY_user"
+CKPT_NAME="TKY_user"
 
 LR=0.001
 EPOCHS=10000
