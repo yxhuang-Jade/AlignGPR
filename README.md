@@ -285,7 +285,7 @@ The example user tokenizer uses:
 input dimension: 2688
 latent dimension: 64
 RQ levels: 3
-codebook sizes: [128, 128, 128]
+codebook sizes: [64, 64, 64]
 VQ type: EMA
 learning rate: 1e-3
 ```
@@ -314,12 +314,12 @@ The outputs are:
 
 ```csv
 poi_id,sid
-0,<a_12><b_37><c_5>
+0,<a_5><b_26><c_36>
 ```
 
 ```csv
 user_id,sid
-0,<A_21><B_6><C_104>
+0,<A_42><B_42><C_32>
 ```
 
 ### Step 6: Resolve SID collisions
