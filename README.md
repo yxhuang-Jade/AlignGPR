@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="assets/readme-header-a.svg" alt="University of Electronic Science and Technology of China · KDD 2027 Research Track · First Cycle" width="100%">
+  <img src="assets/readme-header-a.svg" alt="UESTC · AlignGPR · KDD 2027 Research Track" width="100%">
 </p>
-
-<h1 align="center">🧭 AlignGPR</h1>
 
 <h3 align="center">From Category to Venue: Progressive Category-Collaborative<br>Semantics Aligned Generative POI Recommendation</h3>
 
@@ -22,7 +20,8 @@
   <a href="#installation">⚙️ Installation</a> ·
   <a href="#end-to-end-usage">🚀 Training</a> ·
   <a href="#evaluation">📊 Evaluation</a> ·
-  <a href="#acknowledgements">🙏 Acknowledgements</a>
+  <a href="#acknowledgements">🙏 Acknowledgements</a> ·
+  <a href="#contact">✉️ Contact</a>
 </p>
 
 This repository provides the implementation of **AlignGPR**, a framework for generative next-POI recommendation that aligns POI categories and collaborative signals with user mobility intent through semantic identifiers and progressive LLM alignment.
@@ -107,7 +106,9 @@ Tasks 2 and 3 are not used and are outside the scope of this paper and the relea
 
 ---
 
-## Repository Structure
+<a id="repository-structure"></a>
+
+## 📁 Repository Structure
 
 | File or directory | Description |
 |---|---|
@@ -147,7 +148,9 @@ Tasks 2 and 3 are not used and are outside the scope of this paper and the relea
 
 ---
 
-## Installation
+<a id="installation"></a>
+
+## ⚙️ Installation
 
 The released environment uses Python 3.11.
 
@@ -163,7 +166,9 @@ The SFT launchers use distributed `torchrun`. Update `CUDA_VISIBLE_DEVICES`, `--
 
 ---
 
-## Required Inputs
+<a id="required-inputs"></a>
+
+## 📥 Required Inputs
 
 ### Text inputs
 
@@ -209,7 +214,9 @@ Entity order and identifiers must remain consistent across interaction data, emb
 
 ---
 
-## End-to-End Usage
+<a id="end-to-end-usage"></a>
+
+## 🚀 End-to-End Usage
 
 ### Step 1: Generate semantic category representations
 
@@ -432,7 +439,9 @@ Stage 1 checkpoint -> Stage 2 checkpoint -> Stage 3 checkpoint
 
 ---
 
-## SFT Task Definitions
+<a id="sft-task-definitions"></a>
+
+## 📝 SFT Task Definitions
 
 | Task ID | Dataset class | Objective |
 |---:|---|---|
@@ -446,7 +455,9 @@ Stage 1 checkpoint -> Stage 2 checkpoint -> Stage 3 checkpoint
 
 ---
 
-## Evaluation
+<a id="evaluation"></a>
+
+## 📊 Evaluation
 
 Edit the paths and GPU IDs in `evaluate.sh`:
 
@@ -473,7 +484,9 @@ MRR
 
 ---
 
-## Reproduction Checklist
+<a id="reproduction-checklist"></a>
+
+## ✅ Reproduction Checklist
 
 - Replace every `/path/to/your/...` placeholder.
 - Preserve entity ordering across text files, embeddings, SID mappings, and trajectories.
@@ -487,7 +500,9 @@ MRR
 
 ---
 
-## Collaborative Encoder
+<a id="collaborative-encoder"></a>
+
+## 🧠 Collaborative Encoder
 
 STHGCN is used as the collaborative encoder. Its training procedure and hyperparameter configuration can be reproduced directly from the corresponding open-source implementation. Export its 128-dimensional POI and user representations, then start from the embedding-fusion step in this repository.
 
@@ -506,6 +521,8 @@ We thank the authors and contributors of the following open-source projects for 
 
 ---
 
-## Contact
+<a id="contact"></a>
 
-For questions about the implementation, please [open an issue](https://github.com/yxhuang-Jade/AlignGPR/issues).
+## ✉️ Contact
+
+For questions about the implementation, please [open an issue](https://github.com/yxhuang-Jade/AlignGPR/issues). If you are interested in this work or would like to discuss it further, feel free to contact us at [yuxi.h.cs@gmail.com](mailto:yuxi.h.cs@gmail.com).
