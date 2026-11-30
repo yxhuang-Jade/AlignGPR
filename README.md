@@ -1,8 +1,58 @@
-# AlignGPR
+<p align="center">
+  <img src="assets/readme-header-a.svg" alt="University of Electronic Science and Technology of China · KDD 2027 Research Track · First Cycle" width="100%">
+</p>
 
-## Progressive Category-Collaborative Alignment for Generative POI Recommendation
+<h1 align="center">🧭 AlignGPR</h1>
 
-This repository contains the anonymized implementation of **AlignGPR** for the KDD double-blind review process. It provides an end-to-end pipeline for:
+<h3 align="center">From Category to Venue: Progressive Category-Collaborative<br>Semantics Aligned Generative POI Recommendation</h3>
+
+<p align="center">
+  Yuxi Huang · Silin Zhou · Wenwen Zhao · Shen Gao · Shuo Shang
+</p>
+
+<p align="center">
+  <a href="https://kdd2027.kdd.org/"><img src="https://img.shields.io/badge/KDD_2027-Research_Track-7865A9?style=flat-square" alt="KDD 2027 · Research Track"></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-5E8D78?style=flat-square" alt="MIT License"></a>
+</p>
+
+<p align="center">
+  <a href="#overview">📖 Overview</a> ·
+  <a href="#framework">🧩 Framework</a> ·
+  <a href="#installation">⚙️ Installation</a> ·
+  <a href="#end-to-end-usage">🚀 Training</a> ·
+  <a href="#evaluation">📊 Evaluation</a> ·
+  <a href="#acknowledgements">🙏 Acknowledgements</a>
+</p>
+
+This repository provides the implementation of **AlignGPR**, a framework for generative next-POI recommendation that aligns POI categories and collaborative signals with user mobility intent through semantic identifiers and progressive LLM alignment.
+
+<a id="overview"></a>
+
+## 📖 Overview
+
+**POI category → Mobility intent → Behavioral pattern.** We view category semantics and collaborative signals as tightly connected aspects of intent-driven mobility, rather than independent features: POI categories reveal users' visit purposes, while user-POI interactions further ground these category-level purposes in implicit and personalized behavioral preferences. AlignGPR connects these complementary signals to generate personalized next-POI recommendations. ***POI recommendation is inherently category-collaborative.***
+
+<p align="center">
+  <a href="assets/intro.pdf"><img src="assets/intro.png" alt="Motivation for AlignGPR: aligning mobility intent, textual semantics, and collaborative semantics." width="100%"></a>
+</p>
+
+<p align="center"><em>Motivation and insight. Click the figure to view the original PDF.</em></p>
+
+<a id="framework"></a>
+
+## 🧩 Framework
+
+<p align="center">
+  <a href="assets/framework.pdf"><img src="assets/framework.png" alt="AlignGPR framework: dual category-collaborative tokenization followed by concept-level, knowledge-level, and task-level LLM alignment." width="100%"></a>
+</p>
+
+<p align="center"><em>The overall framework of AlignGPR. Click the figure to view the original PDF.</em></p>
+
+- **Dual Category-Collaborative Tokenization** integrates category knowledge with collaborative signals to construct POI and user semantic identifiers (SIDs) through residual quantization.
+- **Progressive Multi-level LLM Alignment** connects SIDs with language, trajectory preferences, and next-POI prediction through concept-level, knowledge-level, and task-level alignment.
+
+### Implementation pipeline
 
 1. encoding POI categories and user time-category preference profiles;
 2. fusing semantic representations with collaborative representations from STHGCN;
@@ -12,39 +62,6 @@ This repository contains the anonymized implementation of **AlignGPR** for the K
 6. evaluating next-POI generation with constrained beam search.
 
 All released paths use `/path/to/your/...` placeholders. Replace them before running the code.
-
----
-
-## Overview
-
-```text
-POI category text ---------------- Qwen3-Embedding
-                                          |
-STHGCN POI representation ----------------|
-                                          |
-                                          v
-                                  POI embedding
-                                          |
-                                       RQ-VAE
-                                          |
-                                     POI SID tokens
-
-User time-category profile ------- Qwen3-Embedding
-                                          |
-STHGCN user representation ---------------|
-                                          |
-                                          v
-                                  User embedding
-                                          |
-                                       RQ-VAE
-                                          |
-                                    User SID tokens
-
-POI/User SIDs -> collision resolution -> Stage 1 -> Stage 2 -> Stage 3
-                                                   |
-                                                   v
-                                      constrained next-POI generation
-```
 
 ### POI representation
 
@@ -251,7 +268,7 @@ Verify row-level alignment before training. The helper scripts truncate mismatch
 
 ### Step 3: Train and quantize POIs
 
-Edit the anonymized paths in `RQVAE/run.sh` and `RQVAE/run_poi_cf.sh`.
+Edit the paths in `RQVAE/run.sh` and `RQVAE/run_poi_cf.sh`.
 
 ```bash
 cd ..
@@ -466,7 +483,7 @@ MRR
 - Verify that `poi_sid.csv` and `user_sid.csv` contain globally unique SIDs.
 - Load the Stage 1 checkpoint in Stage 2 and the Stage 2 checkpoint in Stage 3.
 - Adjust `torchrun` GPU counts, ports, and batch sizes for the local machine.
-- Exclude checkpoints, raw data, API keys, private paths, and experiment logs from the anonymous repository.
+- Exclude checkpoints, raw data, API keys, private paths, and experiment logs from the repository.
 
 ---
 
@@ -476,12 +493,19 @@ STHGCN is used as the collaborative encoder. Its training procedure and hyperpar
 
 ---
 
-## Citation
+<a id="acknowledgements"></a>
 
-Citation information will be released after the anonymous review period.
+## 🙏 Acknowledgements
+
+We thank the authors and contributors of the following open-source projects for sharing their code and resources. Their work has been a valuable foundation for our implementation.
+
+1. **[MiniOneRec](https://github.com/AkaliKong/MiniOneRec)**: Our implementation draws on its code framework.
+2. **[ROS](https://github.com/amap-cvlab/Reasoning-Over-Space)**: Its data preprocessing pipeline is consistent with the one used in this work. Readers can follow its preprocessing instructions to prepare the data.
+3. **[STHGCN](https://github.com/alipay/Spatio-Temporal-Hypergraph-Model)**: We use STHGCN as our collaborative encoder, which can be reproduced following its repository. The repository also provides code for preprocessing the original datasets.
+4. **[GNPR-SID](https://github.com/wds1996/GNPR-SID)**: A pioneering work on generative POI recommendation with semantic IDs. Our RQ-VAE codebook sizes follow its public implementation.
 
 ---
 
 ## Contact
 
-Author and institution information is intentionally omitted during double-blind review.
+For questions about the implementation, please [open an issue](https://github.com/yxhuang-Jade/AlignGPR/issues).
