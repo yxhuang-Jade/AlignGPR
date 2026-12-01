@@ -516,8 +516,9 @@ We thank the authors and contributors of the following open-source projects for 
 
 1. **[MiniOneRec](https://github.com/AkaliKong/MiniOneRec)**: Our implementation draws on its code framework.
 2. **[ROS](https://github.com/amap-cvlab/Reasoning-Over-Space)**: Its data preprocessing pipeline is consistent with the one used in this work. Readers can follow its preprocessing instructions to prepare the data.
-3. **[STHGCN](https://github.com/alipay/Spatio-Temporal-Hypergraph-Model)**: We use STHGCN as our collaborative encoder, which can be reproduced following its repository. The repository also provides code for preprocessing the original datasets.
-4. **[GNPR-SID](https://github.com/wds1996/GNPR-SID)**: A pioneering work on generative POI recommendation with semantic IDs. Our RQ-VAE codebook sizes follow its public implementation.
+3. **[LLM4POI](https://github.com/neolifer/LLM4POI)**: Building on STHGCN, it provides a foundational data preprocessing pipeline for LLM-based POI recommendation.
+4. **[STHGCN](https://github.com/alipay/Spatio-Temporal-Hypergraph-Model)**: We use STHGCN as our collaborative encoder, which can be reproduced following its repository. The repository also provides code for preprocessing the original datasets.
+5. **[GNPR-SID](https://github.com/wds1996/GNPR-SID)**: A pioneering work on generative POI recommendation with semantic IDs. Our RQ-VAE codebook sizes follow its public implementation.
 
 ---
 
