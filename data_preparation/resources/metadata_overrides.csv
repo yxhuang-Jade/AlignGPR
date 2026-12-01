@@ -1,0 +1,4 @@
+dataset,poi_id,raw_category_id,expected_category,category,reason
+NYC,2599,4e51a0c0bd41d3446defbb2e,,Travel and Transportation > Boat or Ferry,Preserve the archived experiment label for a category absent from the taxonomy snapshot
+NYC,2887,4e51a0c0bd41d3446defbb2e,,Travel and Transportation > Boat or Ferry,Preserve the archived experiment label for a category absent from the taxonomy snapshot
+TKY,6837,4f04ad622fb6e1c99f3db0b9,Retail > Newsstand,Newsstand,Preserve the archived experiment leaf label instead of expanding its hierarchy
