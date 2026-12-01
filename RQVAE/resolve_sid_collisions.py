@@ -11,8 +11,8 @@ def parse_args():
     parser = argparse.ArgumentParser(
         description=(
             "Resolve duplicate three-level POI or user SIDs by replacing the "
-            "last-level code with a globally unused code selected using "
-            "embedding similarity."
+            "last-level code with an observed code selected using embedding "
+            "similarity, while keeping the full SID globally unique."
         )
     )
     parser.add_argument("--input_csv", required=True)
@@ -33,7 +33,7 @@ def parse_args():
     parser.add_argument(
         "--drop_id_zero",
         action="store_true",
-        help="Remove entity ID 0 before collision resolution.",
+        help="Remove user ID 0 as well. POI ID 0 is always removed, as in the original script.",
     )
     parser.add_argument(
         "--embedding_index_offset",
@@ -50,8 +50,8 @@ def parse_args():
         type=int,
         default=None,
         help=(
-            "Number of valid last-level codes. By default, it is inferred as "
-            "max observed code + 1."
+            "Optional validation of the last-level code range. Candidate codes "
+            "are always restricted to those observed in the input CSV."
         ),
     )
     return parser.parse_args()
@@ -113,10 +113,10 @@ def main():
         raise ValueError(f"Duplicate entity IDs found: {duplicates[:10]}")
 
     original_count = len(frame)
-    if args.drop_id_zero:
+    drop_id_zero = args.entity_type == "poi" or args.drop_id_zero
+    if drop_id_zero:
         frame = frame.loc[frame[id_column] != 0].copy()
 
-    frame = frame.sort_values(id_column).reset_index(drop=True)
     print(
         f"Loaded {original_count} rows; retained {len(frame)} rows "
         f"after ID filtering."
@@ -180,31 +180,24 @@ def main():
             f"{embeddings.shape[0]} rows."
         )
 
-    selected_embeddings = embeddings[embedding_rows].astype(
-        np.float32,
-        copy=False,
+    first_entity_id = 1 if drop_id_zero else max(0, -args.embedding_index_offset)
+    if entity_ids.min() < first_entity_id:
+        raise ValueError("Entity IDs are outside the supported embedding range.")
+    embedding_start = first_entity_id + args.embedding_index_offset
+    embedding_stop = int(entity_ids.max()) + args.embedding_index_offset + 1
+    selected_embeddings = embeddings[embedding_start:embedding_stop]
+    normalized_embeddings = selected_embeddings / np.linalg.norm(
+        selected_embeddings, axis=1, keepdims=True
     )
-    norms = np.linalg.norm(
-        selected_embeddings,
-        axis=1,
-        keepdims=True,
-    )
-    normalized_embeddings = selected_embeddings / np.maximum(norms, 1e-12)
+    similarity_matrix = np.dot(normalized_embeddings, normalized_embeddings.T)
 
-    id_to_position = {
-        entity_id: position
-        for position, entity_id in enumerate(entity_ids.tolist())
-    }
-
-    observed_last_codes = {
+    observed_last_codes = sorted({
         codes[2]
         for codes in codes_by_id.values()
-    }
-    codebook_size = args.codebook_size
-    if codebook_size is None:
-        codebook_size = max(observed_last_codes) + 1
-    if codebook_size <= 0:
-        raise ValueError("codebook_size must be positive.")
+    })
+    if args.codebook_size is not None:
+        if args.codebook_size <= 0 or max(observed_last_codes) >= args.codebook_size:
+            raise ValueError("Observed last-level codes exceed codebook_size.")
 
     global_used_sids = {
         sid
@@ -226,8 +219,8 @@ def main():
         )
 
         for entity_id in group[1:]:
-            position = id_to_position[entity_id]
-            similarities = normalized_embeddings @ normalized_embeddings[position]
+            position = entity_id - first_entity_id
+            similarities = similarity_matrix[position].copy()
             similarities[position] = -np.inf
             ranked_positions = np.argsort(similarities)[::-1]
 
@@ -236,7 +229,9 @@ def main():
             source_id = None
 
             for candidate_position in ranked_positions:
-                candidate_id = int(entity_ids[candidate_position])
+                candidate_id = int(candidate_position) + first_entity_id
+                if candidate_id not in codes_by_id:
+                    continue
                 candidate_last_code = codes_by_id[candidate_id][2]
                 if candidate_last_code in group_used_last_codes:
                     continue
@@ -251,7 +246,10 @@ def main():
                     break
 
             if chosen_last_code is None:
-                for candidate_last_code in range(codebook_size):
+                # On smaller datasets, unused codes from the same residual level
+                # may be considered as a separate variant. Reproduction uses
+                # only codes already observed in this CSV.
+                for candidate_last_code in observed_last_codes:
                     if candidate_last_code in group_used_last_codes:
                         continue
 
@@ -265,8 +263,8 @@ def main():
 
             if chosen_last_code is None:
                 raise RuntimeError(
-                    f"No globally unique SID is available for entity {entity_id}. "
-                    "Increase the last-level codebook size."
+                    f"No globally unique SID is available for entity {entity_id} "
+                    "using the last-level codes observed in the input CSV."
                 )
 
             new_sid = format_sid(
@@ -280,7 +278,7 @@ def main():
             changed += 1
 
             if source_id is None:
-                source_description = "the first globally unused last-level code"
+                source_description = "the first available observed last-level code"
             else:
                 source_description = f"the nearest entity {source_id}"
 
@@ -289,7 +287,11 @@ def main():
                 f"using {source_description}"
             )
 
-    frame[args.sid_column] = frame[id_column].map(new_sid_by_id)
+    frame = pd.DataFrame({
+        id_column: list(new_sid_by_id),
+        args.sid_column: list(new_sid_by_id.values()),
+    })
+    frame = frame.sort_values(id_column).reset_index(drop=True)
 
     if frame[args.sid_column].duplicated().any():
         duplicate_sids = frame.loc[
