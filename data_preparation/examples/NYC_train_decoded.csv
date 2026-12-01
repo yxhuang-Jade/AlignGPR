@@ -1,0 +1,6 @@
+role,position,poi_id,time,category
+Input,1,556,2012-04-13 Weekday 21:11,Dining and Drinking > Bar > Sports Bar
+Input,2,256,2012-04-14 Weekend 00:45,Dining and Drinking > Bar > Pub
+Input,3,355,2012-04-14 Weekend 13:45,Travel and Transportation > Lodging > Hotel
+Input,4,4180,2012-04-14 Weekend 18:07,Dining and Drinking > Bar
+Target,5,212,2012-04-14 Weekend 19:15,Dining and Drinking > Restaurant > American Restaurant

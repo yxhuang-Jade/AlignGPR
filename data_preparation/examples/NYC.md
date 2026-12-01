@@ -40,4 +40,3 @@ For NYC, each POI category is selected from its latest training record, then map
 Both files predict the same event. The shorter history is exactly the final 49 events of the longer history. The 50/300 cap includes the target before it is separated, preserving the existing experimental implementation.
 
 The downloads above contain the complete lists, including all 299 input events in the longer test example.
-
