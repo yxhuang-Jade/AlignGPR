@@ -18,6 +18,7 @@
   <a href="#overview">📖 Overview</a> ·
   <a href="#framework">🧩 Framework</a> ·
   <a href="#installation">⚙️ Installation</a> ·
+  <a href="#prepared-data">📥 Data</a> ·
   <a href="#end-to-end-usage">🚀 Training</a> ·
   <a href="#evaluation">📊 Evaluation</a> ·
   <a href="#acknowledgements">🙏 Acknowledgements</a> ·
@@ -60,7 +61,7 @@ This repository provides the implementation of **AlignGPR**, a framework for gen
 5. progressively aligning SIDs, categories, preferences, users, and trajectories through three SFT stages; and
 6. evaluating next-POI generation with constrained beam search.
 
-All released paths use `/path/to/your/...` placeholders. Replace them before running the code.
+The representation and training launchers use `/path/to/your/...` placeholders. Replace them before running the code.
 
 ### POI representation
 
@@ -113,6 +114,8 @@ Tasks 2 and 3 are not used and are outside the scope of this paper and the relea
 | File or directory | Description |
 |---|---|
 | `README.md` | End-to-end reproduction instructions. |
+| `data_preparation/` | Prepared-data downloads, category and date mapping, trajectory construction, and worked examples. |
+| `data_preparation/resources/` | The Foursquare hierarchy snapshot and explicit dataset mapping rules. |
 | `requirements.txt` | Python dependencies used by representation construction, RQ-VAE, SFT, and evaluation. |
 | `Category Embedding/category_text2emb.py` | Encodes POI category text and serialized user time-category profiles with a Qwen embedding model. |
 | `Category Embedding/category.sh` | Example launcher for POI category embeddings using `Qwen3-Embedding-0.6B`. |
@@ -166,6 +169,51 @@ The SFT launchers use distributed `torchrun`. Update `CUDA_VISIBLE_DEVICES`, `--
 
 ---
 
+<a id="prepared-data"></a>
+
+## 📥 Prepared Data
+
+We provide prepared trajectory and category files for **NYC**, **TKY**, and **CA**, together with the source samples and preprocessing code. Choose the prepared inputs for reproduction, or rebuild them from `sample.csv` using the steps below.
+
+| Dataset | Training | Validation | Test, each setting | Categories |
+|---|---:|---:|---:|---|
+| NYC | 11,022 | 1,486 | 1,447 | Foursquare hierarchy |
+| TKY | 51,661 | 7,174 | 7,079 | Foursquare hierarchy |
+| CA | 36,374 | 3,744 | 2,864 | Flat categories |
+
+Each prepared archive includes `train.csv`, `valid.csv`, `test_50.csv`, `test_300.csv`, `POI_category.csv`, `day_of_week_mapping.csv`, and `poi_user_counts.csv`. Source samples and upstream input files are packaged separately.
+
+**[📦 Download packages and view file details](data_preparation/DATASETS.md)** · **[🔎 Inspect a generated NYC example](data_preparation/examples/NYC.md)**
+
+The archives are available in the [data-v1 release](https://github.com/yxhuang-Jade/AlignGPR/releases/tag/data-v1).
+
+<a id="data-preparation"></a>
+
+## 🛠️ Data Preparation
+
+> [!NOTE]
+> **🧩 Sequence construction.** Our preprocessing follows [GNPR-SID](https://github.com/wds1996/GNPR-SID) and [Think2Go](https://github.com/zhuang999/Think2Go_KDD26), using a limit of 50 check-ins for training and 50 or 300 for evaluation. We have reproduced this pipeline and verified that its outputs match the data used in our experiments.
+
+> [!TIP]
+> **🔁 Alternative preprocessing.** You can also use the [ROS preprocessing pipeline](https://github.com/amap-cvlab/Reasoning-Over-Space#-1-dataset-preprocessing), which yields comparable recommendation performance in our experiments.
+
+Extract the source archives into `data/`, then regenerate the inputs on CPU:
+
+```bash
+pip install -r data_preparation/requirements.txt
+python data_preparation/prepare_dataset.py --dataset NYC --data-root data
+python data_preparation/prepare_dataset.py --dataset TKY --data-root data
+python data_preparation/prepare_dataset.py --dataset CA --data-root data
+```
+
+TKY also uses the original check-in archive to recover Foursquare category identifiers. The official hierarchy CSV is included in `data_preparation/resources/`. CA retains its original flat categories.
+
+See the [data guide](data_preparation/DATASETS.md) for downloads, input files, and preprocessing commands.
+
+Preference JSON files, POI SIDs, and user SIDs follow the existing workflow below.
+
+---
+
 <a id="required-inputs"></a>
 
 ## 📥 Required Inputs
@@ -175,10 +223,10 @@ The SFT launchers use distributed `torchrun`. Update `CUDA_VISIBLE_DEVICES`, `--
 `Category Embedding/category_text2emb.py` reads `POI_category.csv` from the directory passed to `--root`.
 
 ```csv
-poi_id,category,sid
-1,Dining and Drinking > Bar > Sports Bar,<a_3><b_63><c_57>
-2,Dining and Drinking > Restaurant > French Restaurant,<a_41><b_22><c_16>
-3,Dining and Drinking > Bar,<a_1><b_47><c_10>
+poi_id,category
+1,Dining and Drinking > Bar > Sports Bar
+2,Dining and Drinking > Restaurant > French Restaurant
+3,Dining and Drinking > Bar
 ```
 
 The same encoder is used for user time-category preference profiles after each profile is serialized into the expected identifier-text schema.
@@ -201,7 +249,8 @@ The progressive SFT pipeline uses the following processed files:
 ```text
 train.csv
 valid.csv
-test.csv
+test_50.csv
+test_300.csv
 POI_category.csv
 poi_sid.csv
 user_sid.csv
@@ -348,7 +397,7 @@ user_id,sid
 
 ### Step 6: Resolve SID collisions
 
-Collision resolution is applied to **both POI and user SIDs** before SFT. For each duplicated three-level SID, the smallest entity ID is retained. Each remaining duplicate receives a new final-level code selected from the nearest entities in the supplied embedding space. Every generated SID is checked against a global used-SID set.
+Collision resolution is applied to **both POI and user SIDs** before SFT. Collision groups are processed in their input CSV order, retaining the smallest entity ID in each group. Each remaining duplicate keeps its first two codes and receives an available final code from the original SIDs of its nearest neighbors in the **collaborative embedding space**. Only final-level codes observed in the input CSV are used, and every replacement is checked for global SID uniqueness. No additional token is appended, so SID length remains three.
 
 #### POI example
 
@@ -357,8 +406,7 @@ python resolve_sid_collisions.py \
     --entity_type poi \
     --input_csv /path/to/your/poi_sid_raw.csv \
     --output_csv /path/to/your/poi_sid.csv \
-    --embedding_path /path/to/your/poi_emb.npy \
-    --codebook_size 64
+    --embedding_path /path/to/your/poi_emb.npy
 ```
 
 #### User example
@@ -368,9 +416,10 @@ python resolve_sid_collisions.py \
     --entity_type user \
     --input_csv /path/to/your/user_sid_raw.csv \
     --output_csv /path/to/your/user_sid.csv \
-    --embedding_path /path/to/your/user_emb.npy \
-    --codebook_size 64
+    --embedding_path /path/to/your/user_emb.npy
 ```
+
+The POI command removes ID 0, following the original script's padding convention; user ID 0 is retained unless `--drop_id_zero` is specified. These examples assume that each CSV entity ID directly indexes its collaborative embedding row. If user SIDs retain zero-based row indices after `conca_user.py` removes the first embedding row, add `--embedding_index_offset 1` when using the original, unsliced `user_emb.npy`. This option only selects embedding rows; the final SID file must still use the same user IDs as the trajectory files.
 
 ### Step 7: Progressive three-stage SFT
 
