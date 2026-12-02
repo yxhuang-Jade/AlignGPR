@@ -599,13 +599,10 @@ If you are interested in this work or would like to discuss it further, feel fre
 If you find this work useful, please consider citing our [paper](https://arxiv.org/abs/2611.41578):
 
 ```bibtex
-@misc{huang2026aligngpr,
-  title         = {From Category to Venue: Progressive Category-Collaborative Semantics Aligned Generative {POI} Recommendation},
-  author        = {Yuxi Huang and Silin Zhou and Wenwen Zhao and Shen Gao and Shuo Shang},
-  year          = {2026},
-  eprint        = {2611.41578},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.IR},
-  url           = {https://arxiv.org/abs/2611.41578}
+@article{Huang2026AlignGPR,
+  title={From Category to Venue: Progressive Category-Collaborative Semantics Aligned Generative {POI} Recommendation},
+  author={Huang, Yuxi and Zhou, Silin and Zhao, Wenwen and Gao, Shen and Shang, Shuo},
+  journal={arXiv preprint arXiv:2611.41578},
+  year={2026}
 }
 ```
