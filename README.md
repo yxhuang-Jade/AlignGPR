@@ -10,19 +10,22 @@
 
 <p align="center">
   <a href="https://kdd2027.kdd.org/"><img src="https://img.shields.io/badge/KDD_2027-Research_Track-7865A9?style=flat-square" alt="KDD 2027 · Research Track"></a>
+  <a href="https://arxiv.org/abs/2611.41578"><img src="https://img.shields.io/badge/arXiv-2611.41578-B31B1B?style=flat-square" alt="arXiv:2611.41578"></a>
   <a href="#installation"><img src="https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-5E8D78?style=flat-square" alt="MIT License"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/Code_License-MIT-5E8D78?style=flat-square" alt="Code License: MIT"></a>
 </p>
 
 <p align="center">
-  <a href="#overview">📖 Overview</a> ·
-  <a href="#framework">🧩 Framework</a> ·
-  <a href="#installation">⚙️ Installation</a> ·
-  <a href="#prepared-data">📥 Data</a> ·
-  <a href="#end-to-end-usage">🚀 Training</a> ·
-  <a href="#evaluation">📊 Evaluation</a> ·
-  <a href="#acknowledgements">🙏 Acknowledgements</a> ·
-  <a href="#contact">✉️ Contact</a>
+  <a href="#overview">📖&nbsp;Overview</a> ·
+  <a href="#framework">🧩&nbsp;Framework</a> ·
+  <a href="#installation">⚙️&nbsp;Installation</a> ·
+  <a href="#prepared-data">📥&nbsp;Data</a> ·
+  <a href="#end-to-end-usage">🚀&nbsp;Training</a> ·
+  <a href="#evaluation">📊&nbsp;Evaluation</a><br>
+  <a href="#acknowledgements">🙏&nbsp;Acknowledgements</a> ·
+  <a href="#license">📄&nbsp;License</a> ·
+  <a href="#contact">✉️&nbsp;Contact</a> ·
+  <a href="#citation">📝&nbsp;Citation</a>
 </p>
 
 This repository provides the implementation of **AlignGPR**, a framework for generative next-POI recommendation that aligns POI categories and collaborative signals with user mobility intent through semantic identifiers and progressive LLM alignment.
@@ -571,8 +574,38 @@ We thank the authors and contributors of the following open-source projects for 
 
 ---
 
+<a id="license"></a>
+
+## 📄 License
+
+Original code in this repository is released under the [MIT License](LICENSE). Third-party code, datasets, category resources, and pretrained models remain subject to their respective licenses and terms.
+
+---
+
 <a id="contact"></a>
 
 ## ✉️ Contact
 
-For questions about the implementation, please [open an issue](https://github.com/yxhuang-Jade/AlignGPR/issues). If you are interested in this work or would like to discuss it further, feel free to contact us at [yuxi.h.cs@gmail.com](mailto:yuxi.h.cs@gmail.com).
+For questions about the implementation, please [open an issue](https://github.com/yxhuang-Jade/AlignGPR/issues).
+
+If you are interested in this work or would like to discuss it further, feel free to contact us at [yuxi.h.cs@gmail.com](mailto:yuxi.h.cs@gmail.com).
+
+---
+
+<a id="citation"></a>
+
+## 📝 Citation
+
+If you find this work useful, please consider citing our [paper](https://arxiv.org/abs/2611.41578):
+
+```bibtex
+@misc{huang2026aligngpr,
+  title         = {From Category to Venue: Progressive Category-Collaborative Semantics Aligned Generative {POI} Recommendation},
+  author        = {Yuxi Huang and Silin Zhou and Wenwen Zhao and Shen Gao and Shuo Shang},
+  year          = {2026},
+  eprint        = {2611.41578},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.IR},
+  url           = {https://arxiv.org/abs/2611.41578}
+}
+```
