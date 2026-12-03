@@ -86,6 +86,9 @@ A POI SID is represented as:
 
 We use `Qwen3-Embedding-4B` to encode user time-category preference profiles.
 
+> [!NOTE]
+> User preference profiles are constructed using only the training set. For each trajectory, we recommend using all available historical check-ins or the most recent 300 check-ins from the training set.
+
 ```text
 User embedding = time-category preference embedding || collaborative embedding
                = 2560 + 128
